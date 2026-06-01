@@ -1,0 +1,1 @@
+"use strict";Object.defineProperty(exports,Symbol.toStringTag,{value:"Module"});class r{#e=new Map;async get(e){return this.#e.get(e)}async set(e,t){this.#e.set(e,t)}async remove(e){this.#e.delete(e)}async clear(){this.#e.clear()}async keys(){return Array.from(this.#e.keys())}}exports.InMemoryStorageAdapter=r;
