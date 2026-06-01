@@ -1,17 +1,17 @@
 export interface QueueItem {
-    id: string;
-    schemaVersion: number;
-    url: string;
-    method: string;
-    headers: Record<string, string>;
-    body?: unknown;
-    createdAt: number;
-    expiresAt: number;
+    readonly id: string;
+    readonly schemaVersion: number;
+    readonly url: string;
+    readonly method: string;
+    readonly headers: Record<string, string>;
+    readonly body?: unknown;
+    readonly createdAt: number;
+    readonly expiresAt: number;
     retryCount: number;
-    maxRetries: number;
-    checksum?: string;
-    idempotencyKey?: string;
-    metadata?: Record<string, unknown>;
+    readonly maxRetries: number;
+    readonly checksum?: string;
+    readonly idempotencyKey?: string;
+    readonly metadata?: Record<string, unknown>;
 }
 export interface StorageAdapter {
     get<T>(key: string): Promise<T | undefined>;
@@ -21,19 +21,26 @@ export interface StorageAdapter {
     keys(): Promise<string[]>;
 }
 export interface QueueConfig {
-    concurrency?: number;
-    maxRetries?: number;
-    backoffBase?: number;
-    backoffMax?: number;
-    ttl?: number;
-    maxQueueSize?: number;
-    storageKey?: string;
+    readonly concurrency?: number;
+    readonly maxRetries?: number;
+    readonly backoffBase?: number;
+    readonly backoffMax?: number;
+    readonly ttl?: number;
+    readonly maxQueueSize?: number;
+    readonly maxPayloadSize?: number;
+    readonly storageKey?: string;
+    readonly idempotencyHeader?: string;
+    readonly autoFlush?: boolean;
+    readonly headerDenylist?: string[];
+    readonly urlAllowlist?: string[];
+    readonly onBeforeReplay?: (item: QueueItem) => Promise<Record<string, string>>;
+    readonly onDeadLetter?: (item: QueueItem, error: unknown) => void;
 }
 export interface CapturePolicy {
-    failCodes?: number[];
-    failCodeExceptions?: number[];
-    includeAllFailing?: boolean;
-    offlineFallbackFlag?: string;
+    readonly failCodes?: number[];
+    readonly failCodeExceptions?: number[];
+    readonly includeAllFailing?: boolean;
+    readonly offlineFallbackFlag?: string;
 }
 export type EventMap = {
     'request:queued': {
@@ -61,6 +68,10 @@ export type EventMap = {
     'queue:cleared': {
         count: number;
     };
+    'queue:eviction': {
+        count: number;
+        reason: string;
+    };
     'security:stripped': {
         headerName: string;
         itemId: string;
@@ -69,5 +80,12 @@ export type EventMap = {
         item: QueueItem;
         reason: string;
     };
+    'security:decrypt-failure': {
+        key: string;
+        reason: string;
+    };
 };
+export type EventHandler<K extends keyof EventMap> = (data: EventMap[K]) => void;
+export declare const CURRENT_SCHEMA_VERSION = 1;
+export declare function createQueueItemFixture(overrides?: Partial<QueueItem>): QueueItem;
 //# sourceMappingURL=interfaces.d.ts.map
