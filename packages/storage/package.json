@@ -22,7 +22,7 @@
     "@pkg/offline-queue": "*"
   },
   "devDependencies": {
-    "vite": "^6.0.0",
+    "vite": "^8.0.16",
     "vite-plugin-dts": "^4.0.0",
     "typescript": "^5.6.0"
   }
